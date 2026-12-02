@@ -40,7 +40,7 @@ git checkout dist/   # dist/ is committed only by releases
 
 ## Workflow
 
-1. Branch from `master`.
+1. Branch from `main`.
 2. Make the change, with its test next to the file it tests.
 3. Run `pnpm check`. It runs typecheck, lint, dead code and duplication checks, tests and a build, the same as CI. Fix what it reports; don't raise a limit or add an ignore.
 4. Commit once per task, with a message that says what changed and why.

@@ -11,13 +11,57 @@ on:
         options: [patch, minor, major, none]
 
 concurrency:
-  group: master-writes
+  group: main-writes
   cancel-in-progress: false
 
 jobs:
-  release:
-    if: github.ref == 'refs/heads/master'
+  # Why: the release does not run the checks again. It only requires that CI passed on the commit being released (the latest one that is not a release commit), so a red or unfinished CI stops the release before anything is deployed or published.
+  ci-green:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Require a green CI on the commit being released
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits?sha=${GITHUB_SHA}&per_page=20" \
+            --jq '[.[] | select(.commit.message | test("^(chore\\(release\\)|release): ") | not)][0].sha')
+          if [ -z "$sha" ] || [ "$sha" = "null" ]; then
+            echo "No commit to check." >&2
+            exit 1
+          fi
+          echo "Checking CI on ${sha}"
+          status="null"
+          conclusion="null"
+          for attempt in $(seq 1 40); do
+            result=$(gh run list --workflow ci.yml --commit "$sha" --event push --limit 1 --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"' || true)
+            status=${result%% *}
+            conclusion=${result#* }
+            if [ "$status" = "completed" ]; then
+              break
+            fi
+            if [ "$status" = "null" ] && [ "$attempt" -ge 4 ]; then
+              break
+            fi
+            echo "CI on ${sha}: ${status}; waiting"
+            sleep 30
+          done
+          if [ "$conclusion" != "success" ]; then
+            echo "CI is not green on ${sha} (status: ${status}, conclusion: ${conclusion}). Fix or re-run CI, then release again." >&2
+            exit 1
+          fi
+
+  release:
+    needs: ci-green
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
       actions: write
@@ -31,34 +75,25 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Bump the version in package.json and the landing page
+      - name: Bump the version in package.json
         env:
           BUMP: ${{ inputs.bump }}
         run: |
           if [ "$BUMP" != "none" ]; then
             pnpm version "$BUMP" --no-git-tag-version
           fi
-          node -e '
-            const fs = require("node:fs");
-            const { version } = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            const sitePath = "site/index.html";
-            const site = fs.readFileSync(sitePath, "utf8");
-            const footerPattern = /Version [^,<]*, page updated <time datetime="[^"]*">[^<]*<\/time>/;
-            if (!footerPattern.test(site)) throw new Error("site/index.html has no version footer to update");
-            const now = new Date();
-            const isoDate = now.toISOString().slice(0, 10);
-            const longDate = now.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
-            fs.writeFileSync(sitePath, site.replace(footerPattern, `Version ${version}, page updated <time datetime="${isoDate}">${longDate}</time>`));
-            const sitemapPath = "site/sitemap.xml";
-            const sitemap = fs.readFileSync(sitemapPath, "utf8");
-            fs.writeFileSync(sitemapPath, sitemap.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${isoDate}</lastmod>`));
-          '
           VERSION=$(node -p 'require("./package.json").version')
           if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
-            echo "v$VERSION is already released; pick patch, minor or major." >&2
-            exit 1
+            if [ "$BUMP" != "none" ]; then
+              echo "v$VERSION is already released; pick patch, minor or major." >&2
+              exit 1
+            fi
+            echo "v$VERSION is already tagged; resuming: the tag and push are skipped."
+            echo "IS_TAGGED=true" >> "$GITHUB_ENV"
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Set the version and the date on the landing page
+        run: node scripts/site-version.mjs "$VERSION"
       - name: Rebuild dist/ from scratch, so a renamed bundle leaves no old file behind
         run: rm -rf dist && pnpm build
       - name: Ship the bundle inside the skill, for agents that install only the skill
@@ -68,6 +103,7 @@ jobs:
       - name: Check the package against the bundle it ships
         run: pnpm release:check
       - name: Commit, tag and push
+        if: env.IS_TAGGED != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -76,12 +112,17 @@ jobs:
             git commit -m "release: v$VERSION [skip ci]"
           fi
           git tag -a "v$VERSION" -m "v$VERSION"
-          git push origin HEAD:master "v$VERSION"
+          git push origin HEAD:main "v$VERSION"
       - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$VERSION" --title "v$VERSION" --generate-notes --verify-tag
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "The GitHub Release v$VERSION already exists; skipping."
+          else
+            gh release create "v$VERSION" --title "v$VERSION" --generate-notes --verify-tag
+          fi
       - name: Publish the landing page with the new version
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref master
+        run: gh workflow run pages.yml --ref main

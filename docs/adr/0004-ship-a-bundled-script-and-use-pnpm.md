@@ -6,7 +6,7 @@ We use pnpm and commit `pnpm-lock.yaml`: contributors get reproducible installs,
 
 ## Consequences
 
-- Contributors never commit `dist/`, `skills/audit-harness/scripts/` or `version`. Pull requests carry only source, and `pnpm check` builds to a scratch file to prove the bundle builds. Between releases, both bundles on `master` lag behind `src/`.
+- Contributors never commit `dist/`, `skills/audit-harness/scripts/` or `version`. Pull requests carry only source, and `pnpm check` builds to a scratch file to prove the bundle builds. Between releases, both bundles on `main` lag behind `src/`.
 - Runtime code may only use Node built-ins. Dev dependencies (TypeScript, esbuild, ESLint, Vitest) are fine.
 - Never commit `package-lock.json` (it is gitignored).
 - `pnpm-lock.yaml` only changes together with `package.json`.

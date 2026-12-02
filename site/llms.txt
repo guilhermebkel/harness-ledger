@@ -8,9 +8,9 @@ Numbers (time, tokens, money) come from a local script, never from the model. Tr
 
 - [README](https://github.com/guilhermebkel/harness-ledger#readme): what it does, install, report format
 - [Releases](https://github.com/guilhermebkel/harness-ledger/releases): versions and notes
-- [Security](https://github.com/guilhermebkel/harness-ledger/blob/master/SECURITY.md): what counts as a vulnerability
+- [Security](https://github.com/guilhermebkel/harness-ledger/blob/main/SECURITY.md): what counts as a vulnerability
 
 ## Optional
 
-- [Contributing](https://github.com/guilhermebkel/harness-ledger/blob/master/CONTRIBUTING.md)
+- [Contributing](https://github.com/guilhermebkel/harness-ledger/blob/main/CONTRIBUTING.md)
 - [Issues](https://github.com/guilhermebkel/harness-ledger/issues)

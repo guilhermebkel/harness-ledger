@@ -28,7 +28,7 @@
     "test": "vitest run",
     "quality": "knip && jscpd --silent && dpdm --no-warning --no-tree --transform --progress false --exit-code circular:1 'src/**/*.ts'",
     "check": "pnpm typecheck && pnpm lint && pnpm quality && pnpm test && pnpm build:verify",
-    "release:check": "pnpm check && publint"
+    "release:check": "publint"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

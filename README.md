@@ -14,7 +14,7 @@
 <p align="center">
   <a href="#quick-start"><img src="https://img.shields.io/badge/Quick_start-d4a574" alt="Quick start" /></a>
   <a href="https://github.com/guilhermebkel/harness-ledger/releases/latest"><img src="https://img.shields.io/github/v/release/guilhermebkel/harness-ledger?color=d4a574&label=release" alt="Latest release" /></a>
-  <a href="https://github.com/guilhermebkel/harness-ledger/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/guilhermebkel/harness-ledger/ci.yml?branch=master&label=CI" alt="CI" /></a>
+  <a href="https://github.com/guilhermebkel/harness-ledger/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/guilhermebkel/harness-ledger/ci.yml?branch=main&label=CI" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow" alt="License: MIT" /></a>
     <img src="https://img.shields.io/badge/Telemetry-none-2ea44f" alt="No telemetry" />
 </p>
