@@ -65,6 +65,8 @@ jobs:
     permissions:
       contents: write
       actions: write
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,7 +77,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Bump the version in package.json
+      - id: bump
+        name: Bump the version in package.json
         env:
           BUMP: ${{ inputs.bump }}
         run: |
@@ -92,6 +95,7 @@ jobs:
             echo "IS_TAGGED=true" >> "$GITHUB_ENV"
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Set the version and the date on the landing page
         run: node scripts/site-version.mjs "$VERSION"
       - name: Rebuild dist/ from scratch, so a renamed bundle leaves no old file behind
@@ -122,7 +126,31 @@ jobs:
           else
             gh release create "v$VERSION" --title "v$VERSION" --generate-notes --verify-tag
           fi
-      - name: Publish the landing page with the new version
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref main
+
+  # Why: the landing page is published only with a release, from the tag it cuts, so the page on the site always matches a released version; a change to site/ waits for the next release.
+  pages:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.version }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      # Why: deploy-pages lists the artifacts right after the upload and sometimes sees none ("Found 0 artifact(s)"); a short wait lets the list catch up.
+      - run: sleep 10
+      - id: deployment
+        uses: actions/deploy-pages@v4
