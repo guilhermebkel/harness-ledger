@@ -94,7 +94,7 @@ Commit once per task, not per file: make all the edits, then verify once. Before
 - **The lockfile changes only with `package.json`.** A diff that touches `pnpm-lock.yaml` without `package.json` is accidental. Check with:
 
   ```bash
-  git diff --name-only "$(git merge-base HEAD origin/master)" | grep -E "package\.json|pnpm-lock\.yaml"
+  git diff --name-only "$(git merge-base HEAD origin/main)" | grep -E "package\.json|pnpm-lock\.yaml"
   ```
 
 - **No runtime dependencies.** Runtime code uses Node built-ins only. Dev dependencies are fine.
