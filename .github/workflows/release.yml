@@ -15,7 +15,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Why: the release does not run the checks again. It only requires that CI passed on the commit being released (the latest one that is not a release commit), so a red or unfinished CI stops the release before anything is deployed or published.
+  ci-green:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Require a green CI on the commit being released
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits?sha=${GITHUB_SHA}&per_page=20" \
+            --jq '[.[] | select(.commit.message | test("^(chore\\(release\\)|release): ") | not)][0].sha')
+          if [ -z "$sha" ] || [ "$sha" = "null" ]; then
+            echo "No commit to check." >&2
+            exit 1
+          fi
+          echo "Checking CI on ${sha}"
+          status="null"
+          conclusion="null"
+          for attempt in $(seq 1 40); do
+            result=$(gh run list --workflow ci.yml --commit "$sha" --event push --limit 1 --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"' || true)
+            status=${result%% *}
+            conclusion=${result#* }
+            if [ "$status" = "completed" ]; then
+              break
+            fi
+            if [ "$status" = "null" ] && [ "$attempt" -ge 4 ]; then
+              break
+            fi
+            echo "CI on ${sha}: ${status}; waiting"
+            sleep 30
+          done
+          if [ "$conclusion" != "success" ]; then
+            echo "CI is not green on ${sha} (status: ${status}, conclusion: ${conclusion}). Fix or re-run CI, then release again." >&2
+            exit 1
+          fi
+
   release:
+    needs: ci-green
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
