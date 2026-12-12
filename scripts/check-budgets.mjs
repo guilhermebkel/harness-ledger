@@ -8,7 +8,7 @@ const BYTES_PER_KIB = 1024;
 // Why: the landing page is one static folder; the budgets read the files GitHub Pages serves, from this folder.
 export const SITE_DIR = join(process.cwd(), "site");
 // Why: the page's HTML, gzipped, includes its inline CSS, its JSON-LD and the inline picture of the diagram; the budget is the measured size plus a short margin.
-export const HTML_BUDGET_KIB = 40;
+export const HTML_BUDGET_KIB = 35;
 // Why: a stylesheet or script the page links from this repository is counted; the owner's tag loader (gbkel.js) is outside it.
 export const SCRIPT_BUDGET_KIB = 4;
 export const STYLE_BUDGET_KIB = 4;
