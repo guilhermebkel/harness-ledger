@@ -1,12 +1,15 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script async src="https://static.guilherr.me/js/gbkel.js"></script><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui;background:#fafafa}img{max-width:100%}[hidden]{display:none!important}</style><title>harness-ledger: audit your coding agent's harness (Claude Code, Codex, Cursor, Antigravity)</title>
-<meta name="description" content="harness-ledger is a skill for Claude Code, Codex, Cursor and Antigravity that reads your saved session transcripts, finds the harness piece behind each problem and suggests fixes with costs.">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script async src="https://static.guilherr.me/js/gbkel.js"></script><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui;background:#fafafa}img{max-width:100%}[hidden]{display:none!important}</style><title>harness-ledger: audit your coding agent's harness</title>
+<meta name="description" content="harness-ledger is a skill for Claude Code, Codex, Cursor and Antigravity. It reads your saved session transcripts and suggests harness fixes, with their costs.">
 <link rel="canonical" href="https://harnessledger.guilherr.me/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#16120e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/geist-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="harness-ledger">
-<meta property="og:title" content="harness-ledger: audit your coding agent's harness (Claude Code, Codex, Cursor, Antigravity)">
+<meta property="og:title" content="harness-ledger: audit your coding agent's harness">
 <meta property="og:description" content="Reads the session transcripts your agent already saves, names the piece behind each problem, and checks whether the fix worked.">
 <meta property="og:url" content="https://harnessledger.guilherr.me/">
 <meta property="og:image" content="https://harnessledger.guilherr.me/og.png">
@@ -15,14 +18,23 @@
 <meta property="og:image:alt" content="harness-ledger: Your agent's sessions already know what to fix.">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://harnessledger.guilherr.me/#website","url":"https://harnessledger.guilherr.me/","name":"harness-ledger","inLanguage":"en","publisher":{"@id":"https://harnessledger.guilherr.me/#author"}},{"@type":"Person","@id":"https://harnessledger.guilherr.me/#author","name":"Guilherme Mota","url":"https://github.com/guilhermebkel","sameAs":["https://github.com/guilhermebkel"]},{"@type":"SoftwareApplication","@id":"https://harnessledger.guilherr.me/#app","name":"harness-ledger","description":"harness-ledger is a skill for Claude Code, Codex, Cursor and Antigravity that reads your saved session transcripts, finds the harness piece behind each problem and suggests fixes with evidence and costs.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Agent skill","operatingSystem":"Any","softwareVersion":"0.4.8","softwareRequirements":"Claude Code, Codex, Cursor or Antigravity, Node.js 20+","url":"https://harnessledger.guilherr.me/","downloadUrl":"https://github.com/guilhermebkel/harness-ledger","codeRepository":"https://github.com/guilhermebkel/harness-ledger","license":"https://github.com/guilhermebkel/harness-ledger/blob/main/LICENSE","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://harnessledger.guilherr.me/#author"}},{"@type":"WebPage","@id":"https://harnessledger.guilherr.me/#page","url":"https://harnessledger.guilherr.me/","name":"harness-ledger: audit your coding agent's harness (Claude Code, Codex, Cursor, Antigravity)","description":"harness-ledger is a skill for Claude Code, Codex, Cursor and Antigravity that reads your saved session transcripts, finds the harness piece behind each problem and suggests fixes with costs.","isPartOf":{"@id":"https://harnessledger.guilherr.me/#website"},"about":{"@id":"https://harnessledger.guilherr.me/#app"},"primaryImageOfPage":"https://harnessledger.guilherr.me/og.png","dateModified":"2026-12-02"},{"@type":"FAQPage","@id":"https://harnessledger.guilherr.me/#faq","mainEntity":[{"@type":"Question","name":"Does it change my harness?","acceptedAnswer":{"@type":"Answer","text":"Only if you ask it to, one suggestion at a time, with confirmation, and only in harness files: instructions, skills, subagents, commands, hooks and settings. Pieces from plugins or managed settings are never edited. Findings about them become recommendations."}},{"@type":"Question","name":"How much history does it need?","acceptedAnswer":{"@type":"Answer","text":"It works from the first run, on whatever sessions you have. Patterns across sessions need a few sessions to show up, and before and after comparisons need a minimum on each side. Below that, the report says the evidence is partial instead of guessing."}},{"@type":"Question","name":"How accurate are the costs?","acceptedAnswer":{"@type":"Answer","text":"They are estimates with a stated method. Time excludes idle gaps, tokens come from the transcripts, and money comes from a price table you can override in.harness-ledger/config.json. Each signal says whether its number is a lower bound, an upper bound or an estimate."}},{"@type":"Question","name":"A finding looks wrong for my project. What do I do?","acceptedAnswer":{"@type":"Answer","text":"Reject it and it won't come back. If the rule behind it seems off, ask for a rule question: the script builds a prefilled issue with the signal and your own words, and nothing from your sessions."}}]}]}</script>
+<meta name="twitter:title" content="harness-ledger: audit your coding agent's harness">
+<meta name="twitter:description" content="Reads the session transcripts your agent already saves, names the piece behind each problem, and checks whether the fix worked.">
+<meta name="twitter:image" content="https://harnessledger.guilherr.me/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://harnessledger.guilherr.me/#website","url":"https://harnessledger.guilherr.me/","name":"harness-ledger","inLanguage":"en","publisher":{"@id":"https://harnessledger.guilherr.me/#author"}},{"@type":"Person","@id":"https://harnessledger.guilherr.me/#author","name":"Guilherme Mota","url":"https://github.com/guilhermebkel","sameAs":["https://github.com/guilhermebkel"]},{"@type":"SoftwareApplication","@id":"https://harnessledger.guilherr.me/#app","name":"harness-ledger","description":"harness-ledger is a skill for Claude Code, Codex, Cursor and Antigravity. It reads your saved session transcripts and suggests harness fixes, with their costs.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Agent skill","operatingSystem":"Any","softwareVersion":"0.4.8","softwareRequirements":"Claude Code, Codex, Cursor or Antigravity, Node.js 20+","url":"https://harnessledger.guilherr.me/","downloadUrl":"https://github.com/guilhermebkel/harness-ledger","codeRepository":"https://github.com/guilhermebkel/harness-ledger","license":"https://github.com/guilhermebkel/harness-ledger/blob/main/LICENSE","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://harnessledger.guilherr.me/#author"}},{"@type":"WebPage","@id":"https://harnessledger.guilherr.me/#page","url":"https://harnessledger.guilherr.me/","name":"harness-ledger: audit your coding agent's harness","description":"harness-ledger is a skill for Claude Code, Codex, Cursor and Antigravity. It reads your saved session transcripts and suggests harness fixes, with their costs.","isPartOf":{"@id":"https://harnessledger.guilherr.me/#website"},"about":{"@id":"https://harnessledger.guilherr.me/#app"},"primaryImageOfPage":"https://harnessledger.guilherr.me/og.png","dateModified":"2026-12-02"},{"@type":"FAQPage","@id":"https://harnessledger.guilherr.me/#faq","mainEntity":[{"@type":"Question","name":"Does it change my harness?","acceptedAnswer":{"@type":"Answer","text":"Only if you ask it to, one suggestion at a time, with confirmation, and only in harness files: instructions, skills, subagents, commands, hooks and settings. Pieces from plugins or managed settings are never edited. Findings about them become recommendations."}},{"@type":"Question","name":"How much history does it need?","acceptedAnswer":{"@type":"Answer","text":"It works from the first run, on whatever sessions you have. Patterns across sessions need a few sessions to show up, and before and after comparisons need a minimum on each side. Below that, the report says the evidence is partial instead of guessing."}},{"@type":"Question","name":"How accurate are the costs?","acceptedAnswer":{"@type":"Answer","text":"They are estimates with a stated method. Time excludes idle gaps, tokens come from the transcripts, and money comes from a price table you can override in.harness-ledger/config.json. Each signal says whether its number is a lower bound, an upper bound or an estimate."}},{"@type":"Question","name":"A finding looks wrong for my project. What do I do?","acceptedAnswer":{"@type":"Answer","text":"Reject it and it won't come back. If the rule behind it seems off, ask for a rule question: the script builds a prefilled issue with the signal and your own words, and nothing from your sessions."}}]}]}</script>
 </head><body>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<a class="skip-link" href="#top">Skip to content</a>
 <style>
 /* Layout concept: one centered hero whose diagram draws the product (tangle -> line -> harness),
    then split compositions that alternate sides, a list, a receipt, a statement band and a narrow FAQ. */
+@font-face{font-family:"Geist";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/geist-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Geist";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/geist-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Geist";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/geist-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Geist Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/geist-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Geist Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/geist-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Caveat";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+.skip-link{position:absolute;left:16px;top:-100px;z-index:100;padding:10px 16px;border-radius:6px;background:#fafafa;color:#16120e;font:600 14px system-ui}
+.skip-link:focus{top:16px}
 :root {
   color-scheme: dark;
 
@@ -313,7 +325,7 @@ code, .mono { font-family: var(--font-mono); }
 .agents { margin-top: clamp(48px, 6vw, 80px); display: flex; flex-wrap: wrap; gap: 12px; }
 .agent { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border: 1px solid var(--border-strong); border-radius: 999px; font-size: var(--fs-sm); text-decoration: none; }
 .agent b { font-weight: 500; }
-.agent span { color: var(--text-3); }
+.agent span { color: var(--text-2); }
 .agent .icon { color: var(--text-3); }
 .agent--on { background: var(--accent-soft); border-color: color-mix(in oklch, var(--accent) 35%, transparent); }
 .agent--on .icon { color: var(--accent); }
@@ -400,9 +412,9 @@ a.agent:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
 </header>
 
 <main id="top">
-  <section class="hero">
+  <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero__in">
-      <h1 class="display">Your agent's sessions already know <span class="u">what to fix.<svg class="u__svg" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path class="u__path" pathLength="1" d="M3 13C48 5 110 17 176 9S268 7 297 12"/></svg></span></h1>
+      <h1 class="display" id="hero-title">Your agent's sessions already know <span class="u">what to fix.<svg class="u__svg" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path class="u__path" pathLength="1" d="M3 13C48 5 110 17 176 9S268 7 297 12"/></svg></span></h1>
       <p class="hero__sub">harness-ledger works with Claude Code, Codex, Cursor and Antigravity: it reads the transcripts your agent already saves, names the piece behind each problem, and checks whether the fix worked.</p>
 
       <div class="install" id="hero-install">
@@ -490,10 +502,10 @@ a.agent:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
     </div>
   </section>
 
-  <section class="section" id="report">
+  <section class="section" id="report" aria-labelledby="report-title">
     <div class="wrap">
       <div class="section__head">
-        <h2>A report you can check line by line.</h2>
+        <h2 id="report-title">A report you can check line by line.</h2>
         <p class="lede">Each suggestion names the piece to change, what it cost, and the session and line that prove it.</p>
       </div>
 
@@ -555,10 +567,10 @@ a.agent:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
     </div>
   </section>
 
-  <section class="section" id="how">
+  <section class="section" id="how" aria-labelledby="how-title">
     <div class="wrap split how">
       <div class="how__intro">
-        <h2>A script counts. Your agent judges.</h2>
+        <h2 id="how-title">A script counts. Your agent judges.</h2>
         <p class="lede">Numbers have to be reproducible, so the model never estimates one. What the model adds is judgment: telling real friction from ordinary work and writing the fix.</p>
         <p class="how__note">Run it on the strongest reasoning model you have.</p>
       </div>
@@ -583,10 +595,10 @@ a.agent:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
     </div>
   </section>
 
-  <section class="section" id="findings">
+  <section class="section" id="findings" aria-labelledby="findings-title">
     <div class="wrap">
       <div class="section__head">
-        <h2>Each finding gets a class. The class picks the fix.</h2>
+        <h2 id="findings-title">Each finding gets a class. The class picks the fix.</h2>
       </div>
       <div class="rows" role="list">
         <div class="rows__head" aria-hidden="true"><span>Class</span><span>When</span><span>Fix</span></div>
@@ -614,11 +626,11 @@ a.agent:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
     </div>
   </section>
 
-  <section class="section" id="numbers">
+  <section class="section" id="numbers" aria-labelledby="numbers-title">
     <div class="wrap split nums">
       <div class="nums__main">
         <div class="section__head">
-          <h2>Costs come with their limits.</h2>
+          <h2 id="numbers-title">Costs come with their limits.</h2>
           <p class="lede">Time, tokens and money are counted by a local script. The numbers are why you can trust a finding, so each one says what it is.</p>
         </div>
         <ul class="principles">
@@ -642,10 +654,10 @@ a.agent:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
     </div>
   </section>
 
-  <section class="privacy" id="privacy">
+  <section class="privacy" id="privacy" aria-labelledby="privacy-title">
     <div class="wrap">
       <div class="privacy__band">
-        <h2 class="privacy__big">Your sessions never leave <em>your machine.</em></h2>
+        <h2 class="privacy__big" id="privacy-title">Your sessions never leave <em>your machine.</em></h2>
         <div class="facts">
           <div class="fact"><h3>Read in place</h3><p>Transcripts are read where they are, never copied, never sent. Only derived, redacted findings are stored, in <code>.harness-ledger/</code> in your project.</p></div>
           <div class="fact"><h3>Secrets stay out</h3><p>Every string that can reach a report goes through redaction. Hooks and MCP servers are kept as names and shapes, never their commands, arguments or env values.</p></div>
@@ -662,9 +674,9 @@ a.agent:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
     </div>
   </section>
 
-  <section class="section" id="faq">
+  <section class="section" id="faq" aria-labelledby="faq-title">
     <div class="wrap faq">
-      <div class="section__head faq__head"><h2>Questions</h2></div>
+      <div class="section__head faq__head"><h2 id="faq-title">Questions</h2></div>
       <details>
         <summary>Does it change my harness?</summary>
         <p class="a">Only if you ask it to, one suggestion at a time, with confirmation, and only in harness files: instructions, skills, subagents, commands, hooks and settings. Pieces from plugins or managed settings are never edited. Findings about them become recommendations.</p>
@@ -684,9 +696,9 @@ a.agent:hover { background: color-mix(in oklch, var(--text) 5%, transparent); }
     </div>
   </section>
 
-  <section class="section cta" id="install">
+  <section class="section cta" id="install" aria-labelledby="install-title">
     <div class="wrap cta__in">
-      <h2>Stop tuning your harness by feel.</h2>
+      <h2 id="install-title">Stop tuning your harness by feel.</h2>
       <p class="cta__hand">Let your sessions show you.</p>
       <div class="install">
         <code><span class="cmd">npx</span> skills add guilhermebkel/harness-ledger -g</code>
