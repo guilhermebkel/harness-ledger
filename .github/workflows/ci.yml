@@ -73,7 +73,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:verify
 
-  # Why: the landing page is static HTML, so this job serves site/ as it is and needs no build; the ubuntu runners ship google-chrome, which chrome-launcher finds, so no browser download is needed.
+  # Why: the landing page is static HTML, so this job serves site/ as it is and needs no build; the ubuntu runners ship google-chrome, which chrome-launcher finds, so no browser download is needed. Node 22 because Lighthouse 13 needs 22.19 or later.
   perf:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -82,7 +82,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:seo

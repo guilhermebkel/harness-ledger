@@ -9,7 +9,7 @@ Now CI runs a `perf` job on every pull request. It runs `pnpm check:seo`, `pnpm 
 - `scripts/check-seo.mjs` checks the metadata, the structured data, the sitemap, `robots.txt` (no crawler disallowed), `llms.txt` and the share image. `scripts/check-landmarks.mjs` checks the skip link, the regions and the names of sections and pictures.
 - The fonts are Geist, Geist Mono and Caveat, the latin subset from the `@fontsource` packages, in `site/fonts/` with their OFL licence.
 
-The two checks read the HTML with `jsdom` and Lighthouse runs through `chrome-launcher`; both are development dependencies, so the bundled script (ADR 0004) keeps no runtime dependency.
+The two checks read the HTML with `jsdom` and Lighthouse runs through `chrome-launcher`; both are development dependencies, so the bundled script (ADR 0004) keeps no runtime dependency. Lighthouse 13 needs Node 22.19 or later: the `perf` job runs on Node 22, and `scripts/perf.mjs` loads it only when it runs, so the unit tests keep working on Node 20.
 
 ## Consequences
 

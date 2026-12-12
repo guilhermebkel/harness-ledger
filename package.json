@@ -46,7 +46,7 @@
     "eslint-plugin-sonarjs": "^4.2.2",
     "globals": "^17.13.0",
     "jscpd": "^5.4.0",
-    "jsdom": "^31.2.0",
+    "jsdom": "^26.1.0",
     "knip": "^6.39.0",
     "lighthouse": "^13.8.0",
     "publint": "^0.3.25",

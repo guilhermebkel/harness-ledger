@@ -39,7 +39,7 @@ node dist/harness-ledger.mjs --help
 pnpm check:seo        # the landing page: metadata, structured data, robots, sitemap, llms.txt, share image (no build)
 pnpm check:landmarks  # the landing page: skip link, regions, named sections and pictures
 pnpm check:budgets    # the landing page: gzipped HTML, linked scripts and styles, fonts, icons
-pnpm perf             # Lighthouse on site/, mobile and desktop, median of three runs (needs Chrome; CHROME_PATH chooses one)
+pnpm perf             # Lighthouse on site/, mobile and desktop, median of three runs (needs Node 22.19+ and Chrome; CHROME_PATH chooses one)
 node dist/harness-ledger.mjs --help
 claude plugin validate skills
 ```

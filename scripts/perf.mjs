@@ -3,9 +3,6 @@ import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { createGzip } from "node:zlib";
 import { pathToFileURL } from "node:url";
-import * as chromeLauncher from "chrome-launcher";
-import lighthouse from "lighthouse";
-import desktopConfig from "lighthouse/core/config/desktop-config.js";
 import { SITE_DIR } from "./check-seo.mjs";
 
 export const PERF_PORT = 3115;
@@ -24,8 +21,6 @@ export const RUNS_PER_PROFILE = 3;
 export const BLOCKED_URL_PATTERNS = ["*static.guilherr.me*"];
 const SERVER_ATTEMPTS = 100;
 const SERVER_RETRY_MS = 100;
-// Why: the phone profile is Lighthouse's default; the desktop profile is its desktop config.
-const PROFILE_CONFIG = { mobile: undefined, desktop: desktopConfig };
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -135,7 +130,7 @@ const assertPortFree = async (url) => {
   }
 };
 
-const startChrome = async () => {
+const startChrome = async (chromeLauncher) => {
   try {
     // Why: chrome-launcher reads CHROME_PATH itself and otherwise finds the installed Chrome, so the script reads no environment variable.
     return await chromeLauncher.launch({
@@ -148,13 +143,25 @@ const startChrome = async () => {
   }
 };
 
-const runProfiles = async ({ chrome, route }) => {
+const loadLighthouse = async () => {
+  // Why: Lighthouse 13 needs Node 22.19 or later, and the unit tests of this file run on Node 20; loading it here keeps the import light.
+  const [lighthouseModule, desktopModule, chromeLauncher] = await Promise.all([
+    import("lighthouse"),
+    import("lighthouse/core/config/desktop-config.js"),
+    import("chrome-launcher"),
+  ]);
+  return { lighthouse: lighthouseModule.default, desktopConfig: desktopModule.default, chromeLauncher };
+};
+
+const runProfiles = async ({ chrome, route, tools }) => {
+  // Why: the phone profile is Lighthouse's default; the desktop profile is its desktop config.
+  const profileConfig = { mobile: undefined, desktop: tools.desktopConfig };
   const failures = [];
-  for (const profile of Object.keys(PROFILE_CONFIG)) {
+  for (const profile of Object.keys(profileConfig)) {
     const flags = { port: chrome.port, output: "json", logLevel: "error", blockedUrlPatterns: BLOCKED_URL_PATTERNS };
     const results = [];
     for (let run = 0; run < RUNS_PER_PROFILE; run += 1) {
-      const runnerResult = await lighthouse(`http://localhost:${PERF_PORT}${route}`, flags, PROFILE_CONFIG[profile]);
+      const runnerResult = await tools.lighthouse(`http://localhost:${PERF_PORT}${route}`, flags, profileConfig[profile]);
       results.push(readResult(runnerResult.lhr));
     }
     const { scores, timings } = readMedianResult(results);
@@ -177,11 +184,13 @@ if (isMain()) {
   const server = startStaticServer(SITE_DIR, PERF_PORT);
   const failures = [];
   let chrome;
+  let tools;
   try {
-    chrome = await startChrome();
+    tools = await loadLighthouse();
+    chrome = await startChrome(tools.chromeLauncher);
     await waitForServer(url);
     for (const route of PERF_ROUTES) {
-      failures.push(...(await runProfiles({ chrome, route })));
+      failures.push(...(await runProfiles({ chrome, route, tools })));
     }
   } finally {
     await chrome?.kill();
