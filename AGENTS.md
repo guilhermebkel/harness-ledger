@@ -18,7 +18,7 @@ ADR 0008 has the reasons; `docs/code-standards.md` ("Architecture") has the rule
 - Tests sit next to the file they test (`*.test.ts`). There is no `test/` folder.
 - `dist/harness-ledger.mjs`: the bundled script the skill runs. Generated; only the `Release` workflow commits it (ADR 0004).
 - `design/`: the logo, its variants, web icons, guidelines and presentation. Not in the skill. `design/README.md` says how to rebuild it.
-- `site/`: the landing page, static files with no build step. The `Release` workflow rewrites the version and date in its footer and the sitemap `lastmod`, then publishes the site to GitHub Pages from the release tag (its `pages` job, ADR 0012). A merge to `main` that touches `site/` goes live only with the next release; the rest is edited by hand.
+- `site/`: the landing page, static files with no build step. The `Release` workflow rewrites the version and date in its footer and the sitemap `lastmod`, then publishes the site to GitHub Pages from the release tag (its `pages` job, ADR 0012). A merge to `main` that touches `site/` goes live only with the next release; the rest is edited by hand. `fonts/` holds the self-hosted Geist and Caveat files with their OFL licence, `CNAME` names the domain, and `robots.txt`, `llms.txt`, `sitemap.xml` and the icons sit next to `index.html`. `docs/seo-standards.md` lists what the page must have.
 - `.github/workflows/`: `ci.yml` (shared checks, plus a job that installs the skill with `npx skills add` and runs the installed script, and a `frontmatter` job that runs `.github/scripts/check_skills.py` on every `SKILL.md`), `release.yml` (cuts a version, by hand; its `pages` job publishes `site/` after it).
 - `scripts/`: `build.mjs` (bundle), `survey-transcripts.mjs` (the shape of a folder of transcripts, without their content) and `eslint-local-rules.mjs` (this repo's own lint rules, tested next to it).
 - `README.md` (for users), `CONTRIBUTING.md` (for contributors), `SECURITY.md` (what counts as a vulnerability: anything that leaks session data) and `CODE_OF_CONDUCT.md`. `.github/ISSUE_TEMPLATE/` has the bug, feature, mapping-gap and rule-question forms; `docs/assets/` holds the README banner.
@@ -34,7 +34,12 @@ pnpm typecheck
 pnpm lint           # pnpm lint:fix for autofixable rules; includes complexity limits (sonarjs)
 pnpm quality        # knip (dead code, unused exports and deps), dpdm (import cycles) and jscpd (duplicated code)
 pnpm build          # src/ -> dist/harness-ledger.mjs
-pnpm check          # all of the above, building to a scratch file so dist/ is untouched (CI runs this)
+pnpm check          # all of the above, building to a scratch file so dist/ is untouched, and the landing page checks with pnpm perf (CI runs this)
+node dist/harness-ledger.mjs --help
+pnpm check:seo        # the landing page: metadata, structured data, robots, sitemap, llms.txt, share image (no build)
+pnpm check:landmarks  # the landing page: skip link, regions, named sections and pictures
+pnpm check:budgets    # the landing page: gzipped HTML, linked scripts and styles, fonts, icons
+pnpm perf             # Lighthouse on site/, mobile and desktop, median of three runs (needs Node 22.19+ and Chrome; CHROME_PATH chooses one)
 node dist/harness-ledger.mjs --help
 claude plugin validate skills
 ```
@@ -63,7 +68,8 @@ claude plugin validate skills
 - Transcript formats are internal: parse defensively, count unknown lines, never throw on a bad line. Add new format cases to the provider's fixture (`ClaudeCodeFixtureUtil`).
 - `skills/audit-harness/SKILL.md` description is loaded in every user session: keep it short.
 - A new provider is not done until the checklist in the last section of `docs/adding-a-provider.md` is complete; when a change adds a file that repeats the provider list, add it to that checklist in the same pull request.
-- The landing page repeats things the code decides: the install commands, the signals, the finding classes, the supported agents and the retention note. When a change touches any of them, update `site/index.html` and `site/llms.txt` in the same pull request, and keep them in line with the README.
+- The landing page repeats things the code decides: the install commands, the signals, the finding classes, the supported agents and the retention note. When a change touches any of them, update `site/index.html`, `site/llms.txt` and the JSON-LD in `site/index.html` in the same pull request, and keep them in line with the README.
+- The landing page's budgets and Lighthouse thresholds (`scripts/check-budgets.mjs`, `scripts/perf.mjs`) change only with a line in `docs/adr/0013-landing-page-gates-budgets-and-self-hosted-fonts.md` that says why; a failing check is fixed in the page. Its metadata and the crawler policy follow `docs/seo-standards.md`.
 - The skill is distributed only as a skill, installed with `npx skills add guilhermebkel/harness-ledger -g` (ADR 0011), which reads `main`: a merge reaches users at once for `skills/`, and the bundled script and `site/` change only in a release (ADR 0012). Cut one with the `Release` workflow (`.github/workflows/release.yml`, run by hand from the Actions tab on `main`, choosing patch, minor or major): in one commit it bumps `version` in `package.json`, requires a green CI on that commit first, runs `pnpm release:check` (publint) and rebuilds `dist/` and `skills/audit-harness/scripts/`; then it tags `vX.Y.Z` and publishes a GitHub Release with generated notes.
 
 ## Agent skills

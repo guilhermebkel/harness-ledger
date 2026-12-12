@@ -278,7 +278,7 @@ Issues and pull requests are welcome, and the most useful contributions are ofte
 
 ```bash
 pnpm install
-pnpm check   # typecheck, lint, dead code, duplication, tests and a build
+pnpm check   # typecheck, lint, dead code, duplication, tests, a build and the landing page checks (SEO, landmarks, budgets, Lighthouse)
 ```
 
 ---
